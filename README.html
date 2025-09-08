@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Infografía (Local) – Árboles & Random Forest</title>
+  <style>
+    :root{--bg:#0b0c10;--card:#111219;--muted:#98a2b3;--text:#e6e7ea;--accent:#7c3aed;--border:#1e2230}
+    *{box-sizing:border-box} html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,"Noto Sans",Arial,sans-serif}
+    .wrap{max-width:1100px;margin:0 auto;padding:18px 16px;}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px}
+    .note{color:var(--muted);font-size:.95rem}
+    .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .kpi{background:#0e1016;border:1px solid var(--border);border-radius:14px;padding:12px}
+    .kpi h4{margin:0 0 6px 0;color:var(--muted);font-weight:600;font-size:.9rem}
+    .kpi .val{font-size:1.25rem;font-weight:700}
+    .figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+    figure{margin:0}
+    figure img{width:100%;height:auto;border-radius:12px;border:1px solid var(--border);background:#0e1016}
+    figcaption{color:var(--muted);font-size:.85rem;margin-top:6px}
+    table{width:100%;border-collapse:collapse;border-spacing:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--card)}
+    thead th{background:#0e1016;color:#cbd5e1;font-weight:600;font-size:.9rem}
+    th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left}
+    @media (max-width:720px){.kpis{grid-template-columns:1fr}.figs{grid-template-columns:1fr}}
+    .err{background:#2a0b0b;border:1px solid #7f1d1d;color:#fecaca;border-radius:10px;padding:10px;margin:8px 0}
+    header{border-bottom:1px solid var(--border);background:#0c0d12}
+  </style>
+</head>
+<body>
+<header><div class="wrap"><h1 style="margin:6px 0">Infografía (Local) – Árboles & Random Forest</h1>
+<div class="note">Funciona 100% offline. Si fetch de <code>summary.json</code> falla por <em>file://</em>, usa el cargador.</div>
+</div></header>
+<main class="wrap">
+  <section class="card">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button id="tryFetch">Intentar cargar summary.json</button>
+      <label class="note">o subir archivo: <input type="file" id="uploader" accept=".json,application/json"></label>
+      <div class="note" id="stamp" style="margin-left:auto">—</div>
+    </div>
+    <div id="error" class="err" style="display:none"></div>
+    <div style="margin:10px 0;display:flex;gap:10px;align-items:center">
+      <label class="note">Dataset:</label>
+      <select id="datasetSel"></select>
+    </div>
+    <div id="content" style="display:none">
+      <div class="kpis">
+        <div class="kpi"><h4>Modelo ganador</h4><div class="val" id="bestModel">—</div></div>
+        <div class="kpi"><h4>Accuracy</h4><div class="val" id="acc">—</div></div>
+        <div class="kpi"><h4>F1 weighted</h4><div class="val" id="f1">—</div></div>
+      </div>
+      <div class="kpi" style="margin-top:12px"><h4>AUC (macro)</h4><div class="val" id="auc">—</div></div>
+      <div class="figs">
+        <figure><img id="cmImg" alt="Matriz de confusión"><figcaption>Matriz de confusión</figcaption></figure>
+        <figure><img id="rocImg" alt="Curva ROC"><figcaption>Curva ROC</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2 style="margin:0 0 8px 0">Resumen</h2>
+    <table id="summaryTable">
+      <thead><tr><th>Dataset</th><th>Ganador</th><th>Accuracy</th><th>F1 weighted</th><th>AUC</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+
+<script>
+const fix = p => (p||'').replaceAll('\\\\','/').replaceAll('\\','/');
+
+// Estado
+let DATA=null;
+
+function showErr(msg){
+  const e = document.getElementById('error');
+  e.style.display='block'; e.textContent = msg;
+}
+function hideErr(){ const e=document.getElementById('error'); e.style.display='none'; }
+
+function hydrate(){
+  document.getElementById('stamp').textContent = DATA.generated_at || '—';
+  // Select
+  const sel = document.getElementById('datasetSel');
+  sel.innerHTML = '';
+  DATA.results.forEach((r,i)=>{
+    const opt = document.createElement('option');
+    opt.value=i; opt.textContent=r.dataset;
+    sel.appendChild(opt);
+  });
+  sel.onchange = () => render(+sel.value);
+
+  // Table
+  const tb = document.querySelector('#summaryTable tbody');
+  tb.innerHTML = '';
+  DATA.results.forEach(r=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.dataset}</td>
+                    <td>${r.best_model}</td>
+                    <td>${Number(r.metrics.accuracy).toFixed(4)}</td>
+                    <td>${Number(r.metrics.f1_weighted).toFixed(4)}</td>
+                    <td>${r.metrics.auc_macro===null?'N/A':Number(r.metrics.auc_macro).toFixed(4)}</td>`;
+    tb.appendChild(tr);
+  });
+
+  document.getElementById('content').style.display='block';
+  render(0);
+}
+
+function render(ix){
+  const r = DATA.results[ix];
+  document.getElementById('bestModel').textContent = r.best_model;
+  document.getElementById('acc').textContent = Number(r.metrics.accuracy).toFixed(4);
+  document.getElementById('f1').textContent = Number(r.metrics.f1_weighted).toFixed(4);
+  document.getElementById('auc').textContent = r.metrics.auc_macro===null?'N/A':Number(r.metrics.auc_macro).toFixed(4);
+  document.getElementById('cmImg').src = fix(r.figures.confusion_matrix);
+  document.getElementById('rocImg').src = fix(r.figures.roc_curve);
+}
+
+// Intentar fetch local
+async function tryFetch(){
+  hideErr();
+  try{
+    const res = await fetch('summary.json');
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    DATA = await res.json();
+    hydrate();
+  }catch(err){
+    showErr('No se pudo cargar summary.json (probable restricción file://). Sube el JSON con el cargador.');
+    console.error(err);
+  }
+}
+
+// File picker
+document.getElementById('uploader').addEventListener('change', ev=>{
+  hideErr();
+  const file = ev.target.files[0];
+  if(!file) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    try{
+      DATA = JSON.parse(fr.result);
+      hydrate();
+    }catch(e){
+      showErr('El archivo no es JSON válido.');
+    }
+  };
+  fr.readAsText(file);
+});
+
+document.getElementById('tryFetch').onclick = tryFetch;
+
+// Auto-intento al cargar
+tryFetch();
+</script>
+</body>
+</html>
