@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plantilla · Infografía – Árboles de Decisión & Random Forest</title>
+  <style>
+    :root{
+      --bg: #0b0c10;
+      --card:#111219;
+      --muted:#98a2b3;
+      --text:#e6e7ea;
+      --accent:#7c3aed;
+      --good:#16a34a;
+      --warn:#eab308;
+      --bad:#ef4444;
+      --chip:#1f2937;
+      --border:#1e2230;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,"Noto Sans",Arial,sans-serif}
+    a{color:#a78bfa;text-decoration:none}
+    a:hover{text-decoration:underline}
+    header{
+      position:sticky;top:0;z-index:10;
+      backdrop-filter:saturate(1.2) blur(6px);
+      background:linear-gradient(180deg, rgba(12,12,18,.8), rgba(12,12,18,.35));
+      border-bottom:1px solid var(--border);
+    }
+    .wrap{max-width:1100px;margin:0 auto;padding:18px 16px;}
+    .title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .logo{width:42px;height:42px;border-radius:12px;background:radial-gradient(120px 60px at 50% 0%, #a78bfa,#22c55e);box-shadow:0 8px 40px rgba(124,58,237,.35)}
+    .subtitle{color:var(--muted);font-size:.95rem}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:0 6px 30px rgba(0,0,0,.22)}
+    .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .kpi{background:#0e1016;border:1px solid var(--border);border-radius:14px;padding:12px}
+    .kpi h4{margin:0 0 6px 0;color:var(--muted);font-weight:600;font-size:.9rem}
+    .kpi .val{font-size:1.25rem;font-weight:700}
+    .chip{display:inline-flex;align-items:center;gap:8px;background:var(--chip);border:1px solid var(--border);color:#d6d6ff;padding:6px 10px;border-radius:999px;font-size:.85rem;font-weight:600}
+    .chip .dot{width:8px;height:8px;border-radius:999px;background:var(--accent);box-shadow:0 0 0 3px rgba(124,58,237,.25) inset}
+    .ds-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+    figure{margin:0}
+    figure img{width:100%;height:auto;border-radius:12px;border:1px solid var(--border);background:#0e1016}
+    figcaption{color:var(--muted);font-size:.85rem;margin-top:6px}
+    table{width:100%;border-collapse:collapse;border-spacing:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--card)}
+    thead th{background:#0e1016;color:#cbd5e1;font-weight:600;font-size:.9rem}
+    th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left}
+    tbody tr:hover{background:#0f1220}
+    .footer{color:var(--muted);text-align:center;margin:26px 0}
+    .note{color:var(--muted);font-size:.9rem}
+    .badge{padding:4px 8px;border-radius:8px;border:1px solid var(--border);font-weight:600;font-size:.8rem}
+    .good{color:#bbf7d0;border-color:#14532d;background:#052e16}
+    .warn{color:#fde68a;border-color:#78350f;background:#1f1304}
+    .bad{color:#fecaca;border-color:#7f1d1d;background:#2a0b0b}
+    .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .toolbar{display:flex;align-items:center;gap:8px;margin-top:8px}
+    button,select{background:#0e1016;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-weight:600}
+    button:hover{border-color:#2b2f45;cursor:pointer}
+    .hidden{display:none}
+    @media (max-width:720px){
+      .kpis{grid-template-columns:1fr}
+      .figs{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="title">
+      <div class="logo"></div>
+      <div>
+        <h1 style="margin:0">Plantilla · Infografía – Árboles de Decisión & Random Forest</h1>
+        <div class="subtitle">Comparativa de desempeño por dataset y modelo · <span id="date">—</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div class="ds-head">
+      <div class="controls">
+        <span class="chip"><span class="dot"></span> Resultados</span>
+        <span class="note">Carga <code>summary.json</code> generado por el script y navega los datasets.</span>
+      </div>
+      <div class="toolbar">
+        <label for="datasetSel" class="note">Dataset:</label>
+        <select id="datasetSel"></select>
+        <button id="downloadBtn" title="Descargar resumen JSON">Descargar JSON</button>
+      </div>
+    </div>
+    <div id="datasetBlock" style="margin-top:14px">
+      <div class="kpis">
+        <div class="kpi"><h4>Modelo ganador</h4><div class="val" id="bestModel">—</div></div>
+        <div class="kpi"><h4>Accuracy</h4><div class="val" id="acc">—</div></div>
+        <div class="kpi"><h4>F1 weighted</h4><div class="val" id="f1">—</div></div>
+      </div>
+      <div class="kpi" style="margin-top:12px"><h4>AUC (macro)</h4><div class="val" id="auc">—</div></div>
+      <div class="figs">
+        <figure>
+          <img id="cmImg" alt="Matriz de confusión">
+          <figcaption>Matriz de confusión</figcaption>
+        </figure>
+        <figure>
+          <img id="rocImg" alt="Curva ROC">
+          <figcaption>Curva ROC</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2 style="margin:0 0 8px 0">Resumen de todos los datasets</h2>
+    <div class="note" style="margin-bottom:10px">Tabla rápida para comparar.</div>
+    <div class="table-wrap">
+      <table id="summaryTable">
+        <thead>
+          <tr><th>Dataset</th><th>Ganador</th><th>Accuracy</th><th>F1 weighted</th><th>AUC</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="footer">Hecho con 🧪 ciencia aplicada y cero humo.</p>
+</main>
+
+<script>
+  // Utilidad: normaliza rutas con backslashes de Windows a forward slashes
+  const fix = p => (p||'').replaceAll('\\\\','/').replaceAll('\\','/');
+
+  async function loadSummary(){
+    const res = await fetch('summary.json');
+    const data = await res.json();
+    document.getElementById('date').textContent = data.generated_at || '—';
+
+    // Rellenar select
+    const sel = document.getElementById('datasetSel');
+    sel.innerHTML = '';
+    data.results.forEach((r, i)=>{
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = r.dataset;
+      sel.appendChild(opt);
+    });
+
+    // Tabla
+    const tb = document.querySelector('#summaryTable tbody');
+    tb.innerHTML = '';
+    data.results.forEach(r=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${r.dataset}</td>
+        <td>${r.best_model}</td>
+        <td>${Number(r.metrics.accuracy).toFixed(4)}</td>
+        <td>${Number(r.metrics.f1_weighted).toFixed(4)}</td>
+        <td>${r.metrics.auc_macro === null ? 'N/A' : Number(r.metrics.auc_macro).toFixed(4)}</td>`;
+      tb.appendChild(tr);
+    });
+
+    // Handler para render principal
+    function render(ix){
+      const r = data.results[ix];
+      document.getElementById('bestModel').textContent = r.best_model;
+      document.getElementById('acc').textContent = Number(r.metrics.accuracy).toFixed(4);
+      document.getElementById('f1').textContent = Number(r.metrics.f1_weighted).toFixed(4);
+      document.getElementById('auc').textContent = (r.metrics.auc_macro===null ? 'N/A' : Number(r.metrics.auc_macro).toFixed(4));
+      document.getElementById('cmImg').src = fix(r.figures.confusion_matrix);
+      document.getElementById('rocImg').src = fix(r.figures.roc_curve);
+    }
+    sel.addEventListener('change', e=> render(e.target.value));
+    render(0);
+
+    // Descargar JSON
+    document.getElementById('downloadBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'summary.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+  }
+
+  loadSummary().catch(err=>{
+    document.getElementById('datasetBlock').innerHTML =
+      '<div class="badge bad">No se pudo cargar summary.json</div><p class="note">Coloca este archivo junto a infografía.</p>';
+    console.error(err);
+  });
+</script>
+</body>
+</html>

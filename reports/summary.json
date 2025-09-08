@@ -1,0 +1,49 @@
+{
+  "generated_at": "2025-09-08 14:54:52",
+  "datasets": [
+    "Titanic",
+    "Iris",
+    "Fraude"
+  ],
+  "results": [
+    {
+      "dataset": "Titanic",
+      "best_model": "RandomForest",
+      "metrics": {
+        "accuracy": 0.8111888111888111,
+        "f1_weighted": 0.8070360578647872,
+        "auc_macro": 0.8640973630831642
+      },
+      "figures": {
+        "confusion_matrix": "figs\\titanic_rf_confusion.png",
+        "roc_curve": "figs\\titanic_rf_roc.png"
+      }
+    },
+    {
+      "dataset": "Iris",
+      "best_model": "DecisionTree",
+      "metrics": {
+        "accuracy": 0.9333333333333333,
+        "f1_weighted": 0.9333333333333333,
+        "auc_macro": 0.9499999999999998
+      },
+      "figures": {
+        "confusion_matrix": "figs\\iris_dt_confusion.png",
+        "roc_curve": "figs\\iris_dt_roc.png"
+      }
+    },
+    {
+      "dataset": "Fraude",
+      "best_model": "RandomForest",
+      "metrics": {
+        "accuracy": 0.9995084442259752,
+        "f1_weighted": 0.9994774163960145,
+        "auc_macro": 0.9470516118659056
+      },
+      "figures": {
+        "confusion_matrix": "figs\\fraude_rf_confusion.png",
+        "roc_curve": "figs\\fraude_rf_roc.png"
+      }
+    }
+  ]
+}

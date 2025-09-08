@@ -1,0 +1,3 @@
+dataset,model,accuracy,precision_weighted,recall_weighted,f1_weighted,auc_macro,confusion_png,roc_png
+fraude,DecisionTree,0.9991397773954567,0.9991354414690027,0.9991397773954567,0.9991375754783671,0.8722379497662881,figs\fraude_dt_confusion.png,figs\fraude_dt_roc.png
+fraude,RandomForest,0.9995084442259752,0.9994933683404215,0.9995084442259752,0.9994774163960145,0.9470516118659056,figs\fraude_rf_confusion.png,figs\fraude_rf_roc.png

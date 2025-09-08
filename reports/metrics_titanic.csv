@@ -1,0 +1,3 @@
+dataset,model,accuracy,precision_weighted,recall_weighted,f1_weighted,auc_macro,confusion_png,roc_png
+titanic,DecisionTree,0.7762237762237763,0.7756563611826769,0.7762237762237763,0.7718843001861869,0.7542596348884382,figs\titanic_dt_confusion.png,figs\titanic_dt_roc.png
+titanic,RandomForest,0.8111888111888111,0.8133198804741358,0.8111888111888111,0.8070360578647872,0.8640973630831642,figs\titanic_rf_confusion.png,figs\titanic_rf_roc.png
