@@ -1,0 +1,36 @@
+[
+  {
+    "source": "booking",
+    "raw_count": 25,
+    "clean_count": 25,
+    "nulls_raw": {
+      "calificacion_promedio": 0.0,
+      "numero_de_resenas": 0.0,
+      "direccion_raw": 0.0,
+      "nombre_comercial": 0.0
+    },
+    "nulls_clean": {
+      "calificacion_promedio": 0.0,
+      "numero_de_resenas": 0.0,
+      "direccion_raw": 0.0,
+      "nombre_comercial": 0.0
+    }
+  },
+  {
+    "source": "tripadvisor",
+    "raw_count": 25,
+    "clean_count": 25,
+    "nulls_raw": {
+      "calificacion_promedio": 0.0,
+      "numero_de_resenas": 0.0,
+      "direccion_raw": 0.0,
+      "nombre_comercial": 0.0
+    },
+    "nulls_clean": {
+      "calificacion_promedio": 0.0,
+      "numero_de_resenas": 0.0,
+      "direccion_raw": 0.0,
+      "nombre_comercial": 0.0
+    }
+  }
+]
